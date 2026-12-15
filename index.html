@@ -480,23 +480,54 @@
 
       <!-- Live Lobby / Race Leaderboard -->
       <div class="snow-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-red-100 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-red-100 pb-3">
           <div>
             <h3 class="font-black text-lg sm:text-xl text-red-700 flex items-center gap-2">
               <span>🎅</span>
-              <span>Sảnh Chờ &amp; Bảng Theo Dõi Thi Đấu Trực Tiếp (<span id="host-player-count">0</span> học sinh)</span>
+              <span>Theo Dõi Thi Đấu Trực Tiếp &amp; Tiến Độ Từng Câu (<span id="host-player-count">0</span> học sinh)</span>
             </h3>
             <p class="text-xs text-slate-500 font-semibold">
-              Cập nhật tự động theo thời gian thực khi học sinh vào phòng và trả lời từng câu hỏi
+              Hiển thị cả chế độ <strong>Thi đấu cá nhân</strong> và <strong>Thi theo phòng</strong> • Tự động xếp hạng điểm từ cao xuống thấp
             </p>
           </div>
-          <div class="flex items-center gap-2 text-xs font-extrabold">
-            <span class="px-3 py-1 rounded-xl bg-red-50 text-red-700 border border-red-200">Điểm thực (0–10đ)</span>
-            <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">+ Điểm cộng tốc độ</span>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Mode Filter -->
+            <div class="flex items-center gap-1 bg-red-50 p-1 rounded-xl border border-red-200 text-xs font-black">
+              <button type="button" data-live-mode="all" class="live-mode-btn cursor-pointer px-2.5 py-1 rounded-lg bg-red-600 text-white">Tất cả</button>
+              <button type="button" data-live-mode="solo" class="live-mode-btn cursor-pointer px-2.5 py-1 rounded-lg text-red-800 hover:bg-red-100">🎯 Cá nhân</button>
+              <button type="button" data-live-mode="room" class="live-mode-btn cursor-pointer px-2.5 py-1 rounded-lg text-red-800 hover:bg-red-100">🔗 Theo phòng</button>
+            </div>
+
+            <!-- Class Filter -->
+            <select id="host-live-class-filter" class="px-2.5 py-1.5 rounded-xl border-2 border-red-200 bg-white text-xs font-extrabold text-red-800 outline-none cursor-pointer">
+              <option value="">Tất cả lớp</option>
+            </select>
+
+            <!-- Clear Live Session -->
+            <button id="btn-host-clear-live-ask" type="button" class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-700 font-extrabold text-xs">
+              🗑️ Xóa phiên
+            </button>
+            <div id="host-clear-live-confirm" class="hidden flex items-center gap-1 bg-red-50 border border-red-300 px-2 py-1 rounded-xl text-xs">
+              <span class="font-extrabold text-red-800">Xóa?</span>
+              <button id="btn-host-clear-live-yes" type="button" class="cursor-pointer px-2 py-0.5 rounded bg-red-600 text-white font-black">Có</button>
+              <button id="btn-host-clear-live-no" type="button" class="cursor-pointer px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold">Không</button>
+            </div>
           </div>
         </div>
 
-        <div id="host-live-players-list" class="space-y-2.5">
+        <!-- Legend Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] sm:text-xs font-extrabold text-slate-700">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> Câu đúng (✓)</span>
+            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-red-500 inline-block"></span> Câu sai (✗)</span>
+            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Đúng–Sai làm dở / đúng 1 phần</span>
+            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-slate-200 border border-slate-300 inline-block"></span> Chưa làm</span>
+          </div>
+          <div class="text-slate-500 font-bold">💡 Di chuột vào từng ô số câu để xem chi tiết câu hỏi &amp; đáp án</div>
+        </div>
+
+        <div id="host-live-players-list" class="space-y-3">
           <!-- Populated dynamically -->
         </div>
       </div>
@@ -793,13 +824,18 @@
 
       <form id="student-join-form" class="space-y-4">
         <!-- Mode Toggle -->
-        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-red-50 border border-red-200">
-          <button type="button" id="stu-mode-room-btn" class="cursor-pointer py-2 px-3 rounded-xl font-black text-xs sm:text-sm bg-red-600 text-white shadow">
-            🔗 Vào Phòng Của Cô
-          </button>
-          <button type="button" id="stu-mode-solo-btn" class="cursor-pointer py-2 px-3 rounded-xl font-black text-xs sm:text-sm text-red-800 hover:bg-red-100">
-            🎯 Thi Đấu Cá Nhân Ngay
-          </button>
+        <div class="space-y-2">
+          <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-red-50 border border-red-200">
+            <button type="button" id="stu-mode-room-btn" class="cursor-pointer py-2 px-3 rounded-xl font-black text-xs sm:text-sm bg-red-600 text-white shadow">
+              🔗 Vào Phòng Của Cô
+            </button>
+            <button type="button" id="stu-mode-solo-btn" class="cursor-pointer py-2 px-3 rounded-xl font-black text-xs sm:text-sm text-red-800 hover:bg-red-100">
+              🎯 Thi Đấu Cá Nhân Ngay
+            </button>
+          </div>
+          <p id="stu-mode-hint" class="text-[11px] font-bold text-slate-500 text-center">
+            🔗 Chờ hiệu lệnh bắt đầu đồng loạt từ Giáo viên qua mã phòng.
+          </p>
         </div>
 
         <div id="stu-room-code-wrap">
@@ -1095,6 +1131,8 @@
       const KEY_CFG = 'nq_noel_cfg_v1';
       const KEY_GRADES = 'nq_noel_grades_v1';
       const KEY_ROOM_STATE = 'nq_noel_room_state_v1';
+      const KEY_LIVE_PLAYERS = 'nq_noel_live_players_v1';
+      const GLOBAL_HOST_PEER_ID = 'nhungquiz-global-conhung-live';
 
       let activeBank = safeGet(KEY_BANK, null);
       if (!activeBank || !Array.isArray(activeBank.mcqs) || !Array.isArray(activeBank.tfs)) {
@@ -1118,7 +1156,8 @@
         bgmOn: false,
         roomCode: '',
         roomStarted: false,
-        livePlayers: {}, // { playerId: playerObj }
+        liveModeFilter: 'all', // 'all' | 'solo' | 'room'
+        livePlayers: safeGet(KEY_LIVE_PLAYERS, {}) || {}, // { playerId: playerObj }
         // Student session
         stuMode: 'room', // 'room' | 'solo'
         stuId: 'stu_' + Math.random().toString(36).slice(2, 9),
@@ -1395,9 +1434,12 @@
       // =========================================================================
       const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('nhung_quiz_noel_channel') : null;
       let hostPeer = null;
+      let globalHostPeer = null;
       let hostConnections = {}; // { peerId: conn }
       let studentPeer = null;
-      let studentConnToHost = null;
+      let studentConnRoom = null;
+      let studentConnGlobal = null;
+      let pendingStudentPackets = [];
 
       function generateRoomCode() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1420,6 +1462,24 @@
         });
       }
 
+      function flushStudentPeerPackets() {
+        if (pendingStudentPackets.length === 0) return;
+        const sentAny =
+          (studentConnRoom && studentConnRoom.open) ||
+          (studentConnGlobal && studentConnGlobal.open);
+        if (!sentAny) return;
+        const queue = pendingStudentPackets.slice();
+        pendingStudentPackets = [];
+        queue.forEach(function (pkt) {
+          if (studentConnRoom && studentConnRoom.open) {
+            try { studentConnRoom.send(pkt); } catch (e) {}
+          }
+          if (studentConnGlobal && studentConnGlobal.open) {
+            try { studentConnGlobal.send(pkt); } catch (e) {}
+          }
+        });
+      }
+
       function sendToHost(payload) {
         if (bc) {
           try { bc.postMessage(payload); } catch (e) {}
@@ -1427,15 +1487,78 @@
         try {
           window.localStorage.setItem('nq_stu_ping_' + payload.player.id, JSON.stringify(payload));
         } catch (e) {}
-        if (studentConnToHost && studentConnToHost.open) {
-          try { studentConnToHost.send(payload); } catch (e) {}
+
+        let deliveredPeer = false;
+        if (studentConnRoom && studentConnRoom.open) {
+          try { studentConnRoom.send(payload); deliveredPeer = true; } catch (e) {}
+        }
+        if (studentConnGlobal && studentConnGlobal.open) {
+          try { studentConnGlobal.send(payload); deliveredPeer = true; } catch (e) {}
+        }
+        if (!deliveredPeer) {
+          pendingStudentPackets.push(payload);
         }
       }
 
-      function initHostRoom(customCode) {
+      function connectStudentPeers(roomCodeOpt) {
+        if (typeof window.Peer === 'undefined') return;
+        try {
+          if (studentPeer) {
+            try { studentPeer.destroy(); } catch (e) {}
+          }
+          studentConnRoom = null;
+          studentConnGlobal = null;
+          studentPeer = new window.Peer();
+          studentPeer.on('open', function () {
+            // 1. Always connect to Teacher's Global Live Channel (supports Solo/Individual mode across devices)
+            const gConn = studentPeer.connect(GLOBAL_HOST_PEER_ID);
+            studentConnGlobal = gConn;
+            gConn.on('open', function () {
+              flushStudentPeerPackets();
+            });
+            gConn.on('data', function (msg) {
+              handleIncomingStudentMessage(msg);
+            });
+
+            // 2. If roomCode is provided, also connect to the specific Room Channel
+            if (roomCodeOpt) {
+              const rConn = studentPeer.connect('nhungquiz-' + roomCodeOpt.toLowerCase());
+              studentConnRoom = rConn;
+              rConn.on('open', function () {
+                flushStudentPeerPackets();
+              });
+              rConn.on('data', function (msg) {
+                handleIncomingStudentMessage(msg);
+              });
+            }
+          });
+        } catch (err) {}
+      }
+
+      function bindHostPeerConnection(conn) {
+        hostConnections[conn.peer] = conn;
+        conn.on('data', function (msg) {
+          handleIncomingHostMessage(msg);
+        });
+        conn.on('open', function () {
+          if (state.roomStarted) {
+            conn.send({
+              type: 'START_GAME',
+              roomCode: state.roomCode,
+              config: quizConfig,
+              bank: activeBank
+            });
+          }
+        });
+      }
+
+      function initHostRoom(customCode, keepExistingPlayers) {
         state.roomCode = customCode || generateRoomCode();
         state.roomStarted = false;
-        state.livePlayers = {};
+        if (!keepExistingPlayers) {
+          state.livePlayers = {};
+          safeSet(KEY_LIVE_PLAYERS, state.livePlayers);
+        }
 
         document.getElementById('host-room-code').textContent = state.roomCode;
         document.getElementById('host-room-state-badge').textContent = '⏳ Đang mở sảnh chờ';
@@ -1449,52 +1572,49 @@
 
         renderHostPlayers();
 
-        // Setup PeerJS Host if online
+        // Setup PeerJS Hosts (Both Room-specific and Global Individual-mode listener)
         if (hostPeer) {
           try { hostPeer.destroy(); } catch (e) {}
           hostPeer = null;
         }
+        if (globalHostPeer) {
+          try { globalHostPeer.destroy(); } catch (e) {}
+          globalHostPeer = null;
+        }
         hostConnections = {};
+
         if (typeof window.Peer !== 'undefined') {
           try {
             hostPeer = new window.Peer('nhungquiz-' + state.roomCode.toLowerCase());
             hostPeer.on('open', function () {
-              document.getElementById('host-conn-status').textContent = '🟢 Đã kết nối máy chủ thi đấu trực tuyến (Đa thiết bị & Cùng máy)';
+              document.getElementById('host-conn-status').textContent = '🟢 Đã kết nối trực tuyến (Nhận cả Phòng thi & Thi cá nhân đa thiết bị)';
             });
-            hostPeer.on('connection', function (conn) {
-              hostConnections[conn.peer] = conn;
-              conn.on('data', function (msg) {
-                handleIncomingHostMessage(msg);
-              });
-              // If game already started, send start packet immediately to late joiner
-              if (state.roomStarted) {
-                conn.on('open', function () {
-                  conn.send({
-                    type: 'START_GAME',
-                    roomCode: state.roomCode,
-                    config: quizConfig,
-                    bank: activeBank
-                  });
-                });
-              }
-            });
+            hostPeer.on('connection', bindHostPeerConnection);
             hostPeer.on('error', function () {
               document.getElementById('host-conn-status').textContent = '🟡 Chế độ mạng nội bộ / cùng trình duyệt (Offline Ready)';
             });
+
+            globalHostPeer = new window.Peer(GLOBAL_HOST_PEER_ID);
+            globalHostPeer.on('connection', bindHostPeerConnection);
+            globalHostPeer.on('error', function () {});
           } catch (e) {}
         }
       }
 
       function handleIncomingHostMessage(msg) {
         if (!msg || typeof msg !== 'object') return;
-        if (msg.roomCode && msg.roomCode.toUpperCase() !== state.roomCode.toUpperCase()) return;
+        const isSoloMsg = msg.mode === 'solo' || !msg.roomCode || msg.roomCode === 'SOLO';
+        const isRoomMatch = msg.roomCode && state.roomCode && msg.roomCode.toUpperCase() === state.roomCode.toUpperCase();
+        if (!isSoloMsg && !isRoomMatch) return;
 
         if (msg.type === 'PLAYER_JOIN' || msg.type === 'PLAYER_PROGRESS') {
           const p = msg.player;
           if (!p || !p.id) return;
+          if (!p.mode) p.mode = isSoloMsg ? 'solo' : 'room';
           state.livePlayers[p.id] = p;
+          safeSet(KEY_LIVE_PLAYERS, state.livePlayers);
           if (state.role === 'teacher') renderHostPlayers();
-          if (msg.type === 'PLAYER_JOIN' && state.roomStarted) {
+          if (!isSoloMsg && msg.type === 'PLAYER_JOIN' && state.roomStarted) {
             broadcastToStudents({
               type: 'START_GAME',
               roomCode: state.roomCode,
@@ -1511,6 +1631,7 @@
       function handleIncomingStudentMessage(msg) {
         if (!msg || typeof msg !== 'object') return;
         if (state.role !== 'student') return;
+        if (state.stuMode !== 'room') return;
         if (msg.roomCode && msg.roomCode.toUpperCase() !== state.roomCode.toUpperCase()) return;
 
         if (msg.type === 'START_GAME') {
@@ -1540,6 +1661,9 @@
             handleIncomingHostMessage(parsed);
           } else if (ev.key === KEY_ROOM_STATE) {
             handleIncomingStudentMessage(parsed);
+          } else if (ev.key === KEY_LIVE_PLAYERS && state.role === 'teacher') {
+            state.livePlayers = parsed || {};
+            renderHostPlayers();
           }
         } catch (e) {}
       });
@@ -1559,9 +1683,13 @@
           document.getElementById('view-teacher').classList.remove('hidden');
           pill.textContent = '👩‍🏫 Máy Giáo Viên Điều Hành';
           pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-black bg-red-600 text-white shadow-sm';
+          state.livePlayers = safeGet(KEY_LIVE_PLAYERS, state.livePlayers) || {};
           syncTeacherUi();
-          if (!state.roomCode) initHostRoom();
+          if (!state.roomCode) initHostRoom(null, true);
+          else renderHostPlayers();
         } else if (role === 'student') {
+          const latestBank = safeGet(KEY_BANK, null); if (latestBank && Array.isArray(latestBank.mcqs)) activeBank = latestBank;
+          const latestCfg = safeGet(KEY_CFG, null); if (latestCfg) quizConfig = latestCfg;
           document.getElementById('view-student').classList.remove('hidden');
           pill.textContent = '🎓 Máy Học Sinh Thi Đấu';
           pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white shadow-sm';
@@ -1585,6 +1713,7 @@
           if (t === tabName) panel.classList.remove('hidden');
           else panel.classList.add('hidden');
         });
+        if (tabName === 'host') renderHostPlayers();
         if (tabName === 'grades') renderGradesTable();
         if (tabName === 'bank') renderBankDetails();
       }
@@ -1609,6 +1738,7 @@
         document.getElementById('cfg-chk-powerups').checked = Boolean(quizConfig.powerups);
 
         updateScoringPreviewText();
+        renderHostPlayers();
         renderBankDetails();
         renderGradesTable();
       }
@@ -1632,46 +1762,154 @@
 
       function renderHostPlayers() {
         const container = document.getElementById('host-live-players-list');
-        const players = Object.values(state.livePlayers).sort(function (a, b) {
-          return (b.totalScore || 0) - (a.totalScore || 0);
+        if (!container) return;
+        const allPlayers = Object.values(state.livePlayers);
+
+        // Sync class filter options
+        const classSel = document.getElementById('host-live-class-filter');
+        const curClass = classSel ? classSel.value : '';
+        if (classSel) {
+          const classes = Array.from(new Set(allPlayers.map(function (p) { return (p.className || '').trim(); }).filter(Boolean))).sort();
+          classSel.innerHTML = '<option value="">Tất cả lớp (' + allPlayers.length + ')</option>' +
+            classes.map(function (c) { return '<option value="' + escapeHtml(c) + '">Lớp ' + escapeHtml(c) + '</option>'; }).join('');
+          if (classes.indexOf(curClass) !== -1) classSel.value = curClass;
+        }
+
+        // Filter by mode & class
+        let filtered = allPlayers.filter(function (p) {
+          if (state.liveModeFilter === 'solo' && p.mode !== 'solo') return false;
+          if (state.liveModeFilter === 'room' && p.mode === 'solo') return false;
+          if (curClass && (p.className || '').trim() !== curClass) return false;
+          return true;
         });
+
+        // Sort strictly from highest score to lowest score
+        const players = filtered.sort(function (a, b) {
+          const totDiff = Number(b.totalScore || 0) - Number(a.totalScore || 0);
+          if (Math.abs(totDiff) > 0.0001) return totDiff;
+          const baseDiff = Number(b.baseScore || 0) - Number(a.baseScore || 0);
+          if (Math.abs(baseDiff) > 0.0001) return baseDiff;
+          const corrA = (a.mcCorrect || 0) + (a.tfCorrect || 0);
+          const corrB = (b.mcCorrect || 0) + (b.tfCorrect || 0);
+          if (corrB !== corrA) return corrB - corrA;
+          return (a.timeUsedSec || 999999) - (b.timeUsedSec || 999999);
+        });
+
         document.getElementById('host-player-count').textContent = String(players.length);
 
         if (players.length === 0) {
           container.innerHTML =
             '<div class="text-center py-10 px-4 rounded-2xl bg-red-50/70 border-2 border-dashed border-red-200 space-y-2">' +
             '<div class="text-4xl anim-bob">🦌🛷🎅</div>' +
-            '<p class="font-black text-red-700 text-base">Chưa có học sinh nào trong sảnh chờ</p>' +
-            '<p class="text-xs text-slate-500 font-semibold">Học sinh mở <strong>Máy Học Sinh</strong>, nhập mã phòng <strong class="font-mono text-red-700">' + escapeHtml(state.roomCode) + '</strong> (hoặc quét QR) để tham gia!</p>' +
+            '<p class="font-black text-red-700 text-base">Chưa có học sinh nào đang thi đấu</p>' +
+            '<p class="text-xs text-slate-500 font-semibold">Học sinh mở <strong>Máy Học Sinh</strong> (chọn <strong>Thi đấu cá nhân</strong> hoặc nhập mã phòng <strong class="font-mono text-red-700">' + escapeHtml(state.roomCode) + '</strong>) để xuất hiện ngay tại đây!</p>' +
             '</div>';
           return;
         }
 
         container.innerHTML = players.map(function (p, idx) {
-          const pct = p.totalQ > 0 ? Math.min(100, Math.round(((p.answeredQ || 0) / p.totalQ) * 100)) : 0;
+          const rank = idx + 1;
+          const totalQ = p.totalQ || (Array.isArray(p.questionResults) ? p.questionResults.length : 0);
+          const answeredQ = p.answeredQ || 0;
+          const pct = totalQ > 0 ? Math.min(100, Math.round((answeredQ / totalQ) * 100)) : 0;
+
+          const rankBadge = rank === 1
+            ? '<span class="w-9 h-9 rounded-full bg-yellow-400 text-red-950 border-2 border-yellow-200 font-black text-base flex items-center justify-center shadow">🥇</span>'
+            : (rank === 2
+              ? '<span class="w-9 h-9 rounded-full bg-slate-200 text-slate-800 border-2 border-white font-black text-base flex items-center justify-center shadow">🥈</span>'
+              : (rank === 3
+                ? '<span class="w-9 h-9 rounded-full bg-amber-200 text-amber-950 border-2 border-white font-black text-base flex items-center justify-center shadow">🥉</span>'
+                : '<span class="w-9 h-9 rounded-full bg-red-600 text-white font-black text-xs flex items-center justify-center">#' + rank + '</span>'));
+
+          const modeBadge = p.mode === 'solo'
+            ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-black">🎯 Thi cá nhân</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200 text-[10px] font-black">🔗 Phòng ' + escapeHtml(p.roomCode || state.roomCode) + '</span>';
+
+          // Build segmented progress bar + per-question pills (correct / wrong / partial / pending)
+          const qResults = Array.isArray(p.questionResults) ? p.questionResults : [];
+          let segmentedBarHtml = '';
+          let perQuestionPillsHtml = '';
+
+          if (qResults.length > 0) {
+            segmentedBarHtml = '<div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden flex gap-[1.5px] p-[1.5px]">' +
+              qResults.map(function (qr) {
+                let segCls = 'bg-slate-300';
+                if (qr.status === 'correct') segCls = 'bg-emerald-500';
+                else if (qr.status === 'wrong') segCls = 'bg-red-500';
+                else if (qr.status === 'partial') segCls = 'bg-amber-400';
+                return '<div class="flex-1 h-full rounded-sm transition-all duration-300 ' + segCls + '" title="Câu ' + qr.index + ': ' + escapeHtml(qr.detail || '') + '"></div>';
+              }).join('') +
+              '</div>';
+
+            perQuestionPillsHtml =
+              '<div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5">' +
+              '<span class="text-[11px] font-extrabold text-slate-500 mr-1">Chi tiết từng câu:</span>' +
+              qResults.map(function (qr) {
+                const tooltip = 'Câu ' + qr.index + ' (' + qr.label + '): ' + (qr.detail || '') + (qr.title ? ' — ' + qr.title : '');
+                if (qr.status === 'correct') {
+                  return '<span title="' + escapeHtml(tooltip) + '" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-emerald-500 text-white font-black text-[11px] shadow-xs">' +
+                    '<span>' + qr.index + '</span><span>✓</span></span>';
+                }
+                if (qr.status === 'wrong') {
+                  return '<span title="' + escapeHtml(tooltip) + '" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-red-500 text-white font-black text-[11px] shadow-xs">' +
+                    '<span>' + qr.index + '</span><span>✗</span></span>';
+                }
+                if (qr.status === 'partial') {
+                  const subDots = Array.isArray(qr.subResults)
+                    ? qr.subResults.map(function (sr) {
+                        const c = sr.status === 'correct' ? 'text-emerald-900' : (sr.status === 'wrong' ? 'text-red-800' : 'text-amber-900/60');
+                        const sym = sr.status === 'correct' ? '✓' : (sr.status === 'wrong' ? '✗' : '•');
+                        return '<span class="' + c + '">' + sr.key + sym + '</span>';
+                      }).join(' ')
+                    : '';
+                  return '<span title="' + escapeHtml(tooltip) + '" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-200 border border-amber-400 text-amber-950 font-black text-[11px]">' +
+                    '<span>' + qr.index + ':</span><span class="text-[10px]">' + subDots + '</span></span>';
+                }
+                return '<span title="' + escapeHtml(tooltip) + '" class="inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-400 font-bold text-[11px]">' +
+                  qr.index + '</span>';
+              }).join('') +
+              '</div>';
+          } else {
+            segmentedBarHtml =
+              '<div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">' +
+              '<div class="h-full candy-stripe rounded-full transition-all duration-300" style="width:' + pct + '%;"></div>' +
+              '</div>';
+          }
+
           return (
-            '<div class="rounded-2xl p-3.5 border-2 ' + (p.finished ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-red-200') + ' flex flex-wrap items-center justify-between gap-3 shadow-sm">' +
-            '<div class="flex items-center gap-3 min-w-[200px]">' +
-            '<span class="w-8 h-8 rounded-full bg-red-600 text-white font-black text-xs flex items-center justify-center">#' + (idx + 1) + '</span>' +
+            '<div class="rounded-2xl p-3.5 sm:p-4 border-2 ' + (p.finished ? 'bg-emerald-50/70 border-emerald-300' : (rank === 1 ? 'bg-amber-50/50 border-amber-300' : 'bg-white border-red-200')) + ' space-y-2.5 shadow-sm transition-all">' +
+            '<div class="flex flex-wrap items-center justify-between gap-3">' +
+            '<div class="flex items-center gap-3 min-w-[210px]">' +
+            rankBadge +
             '<span class="text-2xl">' + escapeHtml(p.avatar || '🎅') + '</span>' +
             '<div>' +
-            '<div class="font-black text-sm text-slate-800 flex items-center gap-1.5">' +
+            '<div class="font-black text-sm sm:text-base text-slate-800 flex items-center gap-1.5 flex-wrap">' +
             '<span>' + escapeHtml(p.name) + '</span>' +
+            modeBadge +
             ((p.streak || 0) >= 2 ? '<span class="px-1.5 py-0.5 rounded bg-orange-500 text-white text-[10px] font-black">🔥' + p.streak + '</span>' : '') +
             '</div>' +
-            '<div class="text-xs font-bold text-slate-500">Lớp ' + escapeHtml(p.className) + ' • ' + (p.finished ? '✅ Đã nộp bài' : 'Tiến độ: ' + (p.answeredQ || 0) + '/' + (p.totalQ || 0)) + '</div>' +
+            '<div class="text-xs font-bold text-slate-500">' +
+            'Lớp <strong class="text-slate-700">' + escapeHtml(p.className) + '</strong> • ' +
+            (p.finished ? '<span class="text-emerald-700 font-extrabold">✅ Đã hoàn thành (' + escapeHtml(p.timeUsedStr || '') + ')</span>' : 'Tiến độ: <strong>' + answeredQ + '/' + totalQ + '</strong> câu (' + pct + '%)') +
             '</div>' +
             '</div>' +
-            '<div class="flex-1 min-w-[140px] max-w-xs">' +
-            '<div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">' +
-            '<div class="h-full candy-stripe rounded-full transition-all duration-300" style="width:' + pct + '%;"></div>' +
             '</div>' +
+
+            '<div class="flex-1 min-w-[160px] max-w-sm space-y-1">' +
+            '<div class="flex justify-between text-[11px] font-extrabold text-slate-500">' +
+            '<span>Đúng: <strong class="text-emerald-700">' + (p.mcCorrect || 0) + '/' + (p.mcTotal || 0) + ' TN</strong> | <strong class="text-emerald-700">' + (p.tfCorrect || 0) + '/' + (p.tfTotal || 0) + ' ý Đ/S</strong></span>' +
+            '<span>' + pct + '%</span>' +
             '</div>' +
+            segmentedBarHtml +
+            '</div>' +
+
             '<div class="flex items-center gap-2 text-xs font-extrabold">' +
-            '<span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700">Thực: <strong>' + Number(p.baseScore || 0).toFixed(2) + '</strong></span>' +
-            '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">Cộng: <strong>+' + Number(p.bonusScore || 0).toFixed(2) + '</strong></span>' +
-            '<span class="px-3 py-1 rounded-lg bg-amber-300 text-red-950 font-black text-sm">Tổng: ' + Number(p.totalScore || 0).toFixed(2) + '</span>' +
+            '<span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-100">Thực: <strong>' + Number(p.baseScore || 0).toFixed(2) + '</strong></span>' +
+            '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">Cộng: <strong>+' + Number(p.bonusScore || 0).toFixed(2) + '</strong></span>' +
+            '<span class="px-3 py-1.5 rounded-xl bg-amber-300 text-red-950 font-black text-sm shadow-xs">Tổng: ' + Number(p.totalScore || 0).toFixed(2) + '</span>' +
             '</div>' +
+            '</div>' +
+            perQuestionPillsHtml +
             '</div>'
           );
         }).join('');
@@ -2056,19 +2294,69 @@
       function pushStudentProgress(isFinished) {
         let answeredQ = 0;
         let mcCorrect = 0, mcTotal = 0, tfCorrect = 0, tfTotal = 0;
-        state.stuItems.forEach(function (it) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const questionResults = [];
+
+        state.stuItems.forEach(function (it, idx) {
           if (it.type === 'mcq') {
             mcTotal++;
+            let status = 'pending';
+            let detail = 'Chưa trả lời';
             if (it.userAnswer !== null) {
               answeredQ++;
-              if (it.userAnswer === it.answer) mcCorrect++;
+              const isRight = it.userAnswer === it.answer;
+              if (isRight) {
+                mcCorrect++;
+                status = 'correct';
+                detail = 'Đúng (' + letters[it.userAnswer] + ')';
+              } else {
+                status = 'wrong';
+                detail = 'Sai (Chọn ' + letters[it.userAnswer] + ', Đúng: ' + letters[it.answer] + ')';
+              }
             }
+            questionResults.push({
+              index: idx + 1,
+              label: 'TN',
+              status: status,
+              detail: detail,
+              title: (it.question || '').slice(0, 90)
+            });
           } else {
-            const doneAll = it.statements.every(function (s) { return s.userAnswer !== null; });
-            if (doneAll) answeredQ++;
-            it.statements.forEach(function (s) {
+            let stAns = 0;
+            let stCorr = 0;
+            const subResults = it.statements.map(function (s) {
               tfTotal++;
-              if (s.userAnswer !== null && s.userAnswer === s.answer) tfCorrect++;
+              let sSt = 'pending';
+              if (s.userAnswer !== null) {
+                stAns++;
+                if (s.userAnswer === s.answer) {
+                  tfCorrect++;
+                  stCorr++;
+                  sSt = 'correct';
+                } else {
+                  sSt = 'wrong';
+                }
+              }
+              return { key: s.key, status: sSt };
+            });
+
+            if (stAns === it.statements.length) answeredQ++;
+            let qStatus = 'pending';
+            if (stAns > 0) {
+              if (stAns === it.statements.length && stCorr === it.statements.length) qStatus = 'correct';
+              else if (stAns === it.statements.length && stCorr === 0) qStatus = 'wrong';
+              else qStatus = 'partial';
+            }
+            const subSummary = subResults.map(function (sr) {
+              return sr.key + ':' + (sr.status === 'correct' ? '✓' : (sr.status === 'wrong' ? '✗' : '?'));
+            }).join(' ');
+            questionResults.push({
+              index: idx + 1,
+              label: 'Đ/S',
+              status: qStatus,
+              subResults: subResults,
+              detail: 'Đúng ' + stCorr + '/' + it.statements.length + ' ý (' + subSummary + ')',
+              title: (it.stem || '').slice(0, 90)
             });
           }
         });
@@ -2076,6 +2364,8 @@
         const usedSec = Math.max(1, state.stuTotalSec - state.stuTimeLeft);
         const playerPayload = {
           id: state.stuId,
+          mode: state.stuMode,
+          roomCode: state.roomCode || 'SOLO',
           name: state.stuName,
           className: state.stuClass,
           avatar: state.stuAvatar,
@@ -2089,19 +2379,21 @@
           mcTotal: mcTotal,
           tfCorrect: tfCorrect,
           tfTotal: tfTotal,
+          questionResults: questionResults,
           timeUsedSec: usedSec,
           timeUsedStr: formatSec(usedSec),
           finished: Boolean(isFinished),
           updatedAt: new Date().toISOString()
         };
 
-        if (state.stuMode === 'room' && state.roomCode) {
-          sendToHost({
-            type: 'PLAYER_PROGRESS',
-            roomCode: state.roomCode,
-            player: playerPayload
-          });
-        }
+        // Always stream live progress to Teacher console (both Solo mode & Room mode)
+        sendToHost({
+          type: 'PLAYER_PROGRESS',
+          mode: state.stuMode,
+          roomCode: state.roomCode || 'SOLO',
+          player: playerPayload
+        });
+
         if (isFinished) {
           saveGradeRecord(playerPayload);
         }
@@ -3120,12 +3412,43 @@
           showToast('🗑️ Đã xóa bảng điểm!', 'info');
         });
 
+        // Teacher Live Tracker Filters & Clear Session
+        document.querySelectorAll('.live-mode-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.liveModeFilter = btn.getAttribute('data-live-mode') || 'all';
+            document.querySelectorAll('.live-mode-btn').forEach(function (b) {
+              const active = b === btn;
+              b.className = active
+                ? 'live-mode-btn cursor-pointer px-2.5 py-1 rounded-lg bg-red-600 text-white'
+                : 'live-mode-btn cursor-pointer px-2.5 py-1 rounded-lg text-red-800 hover:bg-red-100';
+            });
+            renderHostPlayers();
+          });
+        });
+
+        document.getElementById('host-live-class-filter').addEventListener('change', renderHostPlayers);
+
+        document.getElementById('btn-host-clear-live-ask').addEventListener('click', function () {
+          document.getElementById('host-clear-live-confirm').classList.remove('hidden');
+        });
+        document.getElementById('btn-host-clear-live-no').addEventListener('click', function () {
+          document.getElementById('host-clear-live-confirm').classList.add('hidden');
+        });
+        document.getElementById('btn-host-clear-live-yes').addEventListener('click', function () {
+          state.livePlayers = {};
+          safeSet(KEY_LIVE_PLAYERS, {});
+          document.getElementById('host-clear-live-confirm').classList.add('hidden');
+          renderHostPlayers();
+          showToast('🗑️ Đã làm mới danh sách theo dõi trực tiếp!', 'info');
+        });
+
         // Student Join Mode Switch
         document.getElementById('stu-mode-room-btn').addEventListener('click', function () {
           state.stuMode = 'room';
           document.getElementById('stu-mode-room-btn').className = 'cursor-pointer py-2 px-3 rounded-xl font-black text-xs sm:text-sm bg-red-600 text-white shadow';
           document.getElementById('stu-mode-solo-btn').className = 'cursor-pointer py-2 px-3 rounded-xl font-black text-xs sm:text-sm text-red-800 hover:bg-red-100';
           document.getElementById('stu-room-code-wrap').classList.remove('hidden');
+          document.getElementById('stu-mode-hint').textContent = '🔗 Chờ hiệu lệnh bắt đầu đồng loạt từ Giáo viên qua mã phòng.';
           document.getElementById('btn-stu-join-label').textContent = 'VÀO PHÒNG CHỜ THI ĐẤU';
         });
 
@@ -3134,6 +3457,7 @@
           document.getElementById('stu-mode-solo-btn').className = 'cursor-pointer py-2 px-3 rounded-xl font-black text-xs sm:text-sm bg-emerald-600 text-white shadow';
           document.getElementById('stu-mode-room-btn').className = 'cursor-pointer py-2 px-3 rounded-xl font-black text-xs sm:text-sm text-red-800 hover:bg-red-100';
           document.getElementById('stu-room-code-wrap').classList.add('hidden');
+          document.getElementById('stu-mode-hint').textContent = '🎯 Làm bài ngay theo tốc độ cá nhân; tiến độ từng câu & điểm số vẫn truyền trực tiếp về máy Cô!';
           document.getElementById('btn-stu-join-label').textContent = 'BẮT ĐẦU THI ĐẤU NGAY 🚀';
         });
 
@@ -3152,7 +3476,8 @@
           state.stuClass = cls;
 
           if (state.stuMode === 'solo') {
-            state.roomCode = '';
+            state.roomCode = rCode || 'SOLO';
+            connectStudentPeers(rCode || '');
             beginStudentGameplay();
             return;
           }
@@ -3172,9 +3497,12 @@
 
           const joinPayload = {
             type: 'PLAYER_JOIN',
+            mode: 'room',
             roomCode: rCode,
             player: {
               id: state.stuId,
+              mode: 'room',
+              roomCode: rCode,
               name: name,
               className: cls,
               avatar: state.stuAvatar,
@@ -3184,28 +3512,12 @@
               streak: 0,
               answeredQ: 0,
               totalQ: quizConfig.mcqCount + quizConfig.tfCount,
+              questionResults: [],
               finished: false
             }
           };
           sendToHost(joinPayload);
-
-          // Connect PeerJS to Teacher Host if available
-          if (typeof window.Peer !== 'undefined') {
-            try {
-              if (studentPeer) studentPeer.destroy();
-              studentPeer = new window.Peer();
-              studentPeer.on('open', function () {
-                const conn = studentPeer.connect('nhungquiz-' + rCode.toLowerCase());
-                studentConnToHost = conn;
-                conn.on('open', function () {
-                  conn.send(joinPayload);
-                });
-                conn.on('data', function (msg) {
-                  handleIncomingStudentMessage(msg);
-                });
-              });
-            } catch (err) {}
-          }
+          connectStudentPeers(rCode);
 
           // Check if local room already started
           const cachedRoom = safeGet(KEY_ROOM_STATE, null);
@@ -3266,7 +3578,7 @@
 
         // Student Result Buttons
         document.getElementById('btn-sres-leaderboard').addEventListener('click', openPodiumModal);
-        document.getElementById('btn-sres-play-again').addEventListener('click', function () {
+        document.getElementById('btn-sres-play-again').addEventListener('click', function () { state.stuId = 'stu_' + Math.random().toString(36).slice(2, 9);
           document.getElementById('stu-sub-result').classList.add('hidden');
           document.getElementById('stu-sub-join').classList.remove('hidden');
         });
